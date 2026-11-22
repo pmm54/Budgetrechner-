@@ -5,6 +5,8 @@ from story_01_budgetzeitraum import (
     ist_nichtnegative_ganzzahl,
     monat_eingeben,
 )
+from story_04_wiederkehrende_Zahlungen import(wiederkehrende_ausgabe_hinzufügen,wiederkehrende_einnahme_hinzufuegen)
+
 
 
 # Fragt die Angaben einer Buchung ab.
@@ -26,7 +28,6 @@ def transaktion_eingeben() -> dict:
     if betrag < 0:
         return {}
     return {"monat": monat, "kategorie": kategorie, "betrag": betrag}
-
 
 # Lässt eine vorhandene Buchung auswählen.
 def transaktion_auswaehlen(transaktionen: list[dict]) -> int:
@@ -74,7 +75,6 @@ def transaktion_hinzufuegen(daten: dict, art: str) -> None:
     daten[art].append(eintrag)
     daten_speichern(daten)  
     print("Eintrag gespeichert.")
-
 
 # Ändert eine vorhandene Buchung.
 def transaktion_bearbeiten(daten: dict, art: str) -> None:
@@ -142,16 +142,25 @@ def transaktionen_verwalten(daten: dict) -> None:
         if auswahl not in ("1", "2", "3"):
             print("Bitte eine Zahl von 0 bis 3 wählen.")
             continue
-        eingabe: str = input("1 Einnahme / 2 Ausgabe: ").strip()
+        eingabe: str = input("1 Einnahme / 2 Ausgabe / 3 Wiederkehrende Einnahmen / 4 Wiederkehrende Ausgaben: ").strip()
         if eingabe == "1":
             art: str = "einnahmen"
         elif eingabe == "2":
             art = "ausgaben"
+        elif eingabe == "3":
+            art = "wiederkehrende_einnahmen" 
+        elif eingabe =="4":
+            art = "wiederkehrende_ausgaben"
         else:
             print("Bitte 1 oder 2 wählen.")
             continue
         if auswahl == "1":
-            transaktion_hinzufuegen(daten, art)
+            if art == "wiederkehrende_einnahmen":
+                wiederkehrende_einnahme_hinzufuegen(daten,art)
+            elif art == "wiederkehrende_ausgaben":
+                wiederkehrende_ausgabe_hinzufügen(daten,art)
+            else:
+                transaktion_hinzufuegen(daten,art)
         elif auswahl == "2":
             transaktion_bearbeiten(daten, art)
         else:
