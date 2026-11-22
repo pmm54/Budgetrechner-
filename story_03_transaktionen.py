@@ -68,11 +68,11 @@ def transaktion_hinzufuegen(daten: dict, art: str) -> None:
     Returns:
         None: Kein Rückgabewert.
     """
-    eintrag: dict = transaktion_eingeben()
+    eintrag: dict = transaktion_eingeben()  
     if not eintrag:
         return
     daten[art].append(eintrag)
-    daten_speichern(daten)
+    daten_speichern(daten)  
     print("Eintrag gespeichert.")
 
 
