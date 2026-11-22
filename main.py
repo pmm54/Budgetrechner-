@@ -1,19 +1,13 @@
-import story_02_Kategorien_verwalten
+"""Startpunkt der Budgetrechner-Anwendung."""
 
-while True:
-    print ("1:Ausgaben Erfassen", "2:Einnahmen erfassen","3:Budgetzeitraum festelgen","4:Suchen","5:Kategorien Verwalten",sep="\n")
+from menu import anwendung_starten
 
-    Menu_Choice = (input("Choose your next Step:"))
 
-    if Menu_Choice == "1":
-        print("Ausgaben erfassen")
-    elif Menu_Choice == "2":
-        print ("Einnahmen erfassen")
-    elif Menu_Choice == "3":
-        print ("Budgetzeitraum festlegen")
-    elif Menu_Choice == "4":
-        print ("Suchen")
-    elif Menu_Choice == "5":
-        story_02_Kategorien_verwalten.Hauptauswahl()
-    else:
-        print("\nUngültige Eingabe, bitte geben Sie eine Zahl zwischen 1-5 ein,\n")
+# Startet das Programm über das bestehende Menümodul.
+def main() -> None:
+    """Übergibt die Programmsteuerung an anwendung_starten."""
+    anwendung_starten()
+
+
+if __name__ == "__main__":
+    main()
