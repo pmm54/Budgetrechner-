@@ -5,7 +5,8 @@ from story_01_budgetzeitraum import (
     ist_nichtnegative_ganzzahl,
     monat_eingeben,
 )
-from story_04_wiederkehrende_Zahlungen import(wiederkehrende_ausgabe_hinzufügen,wiederkehrende_einnahme_hinzufuegen)
+from story_04_wiederkehrende_Zahlungen import(wiederkehrende_ausgabe_hinzufügen,wiederkehrende_einnahme_hinzufuegen,wiederkehrende_zahlung_deaktivieren)
+
 
 
 
@@ -135,12 +136,13 @@ def transaktionen_verwalten(daten: dict) -> None:
         print("\n1 Eintrag hinzufügen")
         print("2 Eintrag bearbeiten")
         print("3 Eintrag löschen")
+        print("4 Wiederkehrende Transaktion deaktivieren")
         print("0 Zurück")
         auswahl: str = input("Auswahl: ").strip()
         if auswahl == "0":
             return
-        if auswahl not in ("1", "2", "3"):
-            print("Bitte eine Zahl von 0 bis 3 wählen.")
+        if auswahl not in ("1", "2", "3","4"):
+            print("Bitte eine Zahl von 0 bis 4 wählen.")
             continue
         eingabe: str = input("1 Einnahme / 2 Ausgabe / 3 Wiederkehrende Einnahmen / 4 Wiederkehrende Ausgaben: ").strip()
         if eingabe == "1":
@@ -152,7 +154,7 @@ def transaktionen_verwalten(daten: dict) -> None:
         elif eingabe =="4":
             art = "wiederkehrende_ausgaben"
         else:
-            print("Bitte 1 oder 2 wählen.")
+            print("Bitte 1, 2, 3 oder 4 wählen.")
             continue
         if auswahl == "1":
             if art == "wiederkehrende_einnahmen":
@@ -163,5 +165,14 @@ def transaktionen_verwalten(daten: dict) -> None:
                 transaktion_hinzufuegen(daten,art)
         elif auswahl == "2":
             transaktion_bearbeiten(daten, art)
+        elif auswahl == "4":
+            art = input("1 Einnahme / 2 Ausgabe").strip()
+            if art =="1":
+                wiederkehrende_zahlung_deaktivieren(daten,"wiederkehrende_einnahmen")
+            elif art =="2":
+                wiederkehrende_zahlung_deaktivieren(daten,"wiederkehrende_ausgaben")
+            else:
+                print("Geben Sie 1 oder 2 ein")
+                return
         else:
             transaktion_loeschen(daten, art)

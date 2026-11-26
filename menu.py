@@ -11,7 +11,8 @@ from story_03_transaktionen import transaktionen_verwalten
 from story_05_06_budgetberechnung import verfuegbares_budget_anzeigen
 from story_07_monatsuebersicht import ausgaben_anzeigen, monatsausgaben_filtern
 from story_09_archiv import archiv_anzeigen, monat_archivieren
-
+from story_04_wiederkehrende_Zahlungen import wiederkehrende_zahlungen_ausfuehren
+from story_08_suchen_und_filtern import suchen_und_filtern
 
 # Startet die Bedienung der Anwendung.
 def anwendung_starten() -> None:
@@ -31,7 +32,7 @@ def anwendung_starten() -> None:
         print("6 Monatsübersicht anzeigen")
         print("7 Vergangenen Monat archivieren")
         print("8 Archiv anzeigen")
-        print("9 Suchen und Filtern (in Vorbereitung)")
+        print("9 Suchen und Filtern")
         print("0 Beenden")
         auswahl: str = input("Auswahl: ").strip()
 
@@ -42,19 +43,19 @@ def anwendung_starten() -> None:
         elif auswahl == "2":
             budget_anzeigen(daten["budget"])
         elif auswahl == "3":
-            Hauptauswahl()
+            Hauptauswahl(daten)
         elif auswahl == "4":
             transaktionen_verwalten(daten)
         elif auswahl == "5":
             monat: str = monat_eingeben("Budgetberechnung")
             if monat != "":
+                wiederkehrende_zahlungen_ausfuehren(daten,monat)
                 verfuegbares_budget_anzeigen(daten, monat)
         elif auswahl == "6":
             monat = monat_eingeben("Monatsübersicht")
             if monat != "":
-                ausgaben: list[dict] = monatsausgaben_filtern(
-                    daten["ausgaben"], monat
-                )
+                wiederkehrende_zahlungen_ausfuehren(daten,monat)
+                ausgaben: list[dict] = monatsausgaben_filtern(daten["ausgaben"], monat)
                 ausgaben_anzeigen(ausgaben)
         elif auswahl == "7":
             monat = monat_eingeben("Zu archivieren")
@@ -63,7 +64,6 @@ def anwendung_starten() -> None:
         elif auswahl == "8":
             archiv_anzeigen(daten["archiv"])
         elif auswahl == "9":
-            # Hier wird später die vorhandene Funktion für Story 8 aufgerufen.
-            print("Suchen und Filtern ist noch nicht verfügbar.")
+            suchen_und_filtern(daten)
         else:
             print("Bitte eine Zahl von 0 bis 9 wählen.")
