@@ -2,8 +2,13 @@
 
 from datetime import date
 
-from daten import daten_laden
-from story_01_budgetzeitraum import budget_anzeigen, budget_erfassen, monat_eingeben
+from daten import DATENDATEI, daten_laden, demodaten_kopieren
+from story_01_budgetzeitraum import (
+    bestaetigung_abfragen,
+    budget_anzeigen,
+    budget_erfassen,
+    monat_eingeben,
+)
 from story_02_Kategorien_verwalten import Hauptauswahl
 from story_03_transaktionen import transaktionen_verwalten
 from story_04_wiederkehrende_Zahlungen import wiederkehrende_zahlungen_ausfuehren
@@ -72,9 +77,17 @@ def anwendung_starten() -> None:
     """
     Lädt die Daten und führt die gewählten Menüpunkte aus, bis 0 kommt.
 
+    Gibt es noch keine Datendatei, werden zuerst Demo-Daten angeboten.
+
     Returns:
         None: Kein Rückgabewert.
     """
+    # Beim ersten Start (noch keine Datei) Demo-Daten anbieten.
+    if not DATENDATEI.exists():
+        print("Noch keine gespeicherten Daten gefunden.")
+        if bestaetigung_abfragen("Demo-Daten mit Beispielbudget laden?"):
+            demodaten_kopieren()
+
     daten: dict = daten_laden()
     heute: str = date.today().strftime("%Y-%m")
 

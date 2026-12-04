@@ -10,6 +10,7 @@ from typing import TextIO
 
 DATENDATEI: Path = Path(__file__).with_name("budgetdaten.txt")
 BACKUPDATEI: Path = Path(__file__).with_name("budgetdaten_backup.txt")
+DEMODATEI: Path = Path(__file__).with_name("testdaten") / "demo_budgetdaten.txt"
 
 
 # Erstellt die leere Grundstruktur der Programmdaten.
@@ -102,7 +103,7 @@ def daten_laden() -> dict:
     try:
         datei: TextIO = open(DATENDATEI, "r", encoding="utf-8")
     except FileNotFoundError:
-        print("Noch keine gespeicherten Daten gefunden. Start mit leeren Daten.")
+        print("Start mit leeren Daten.")
     else:
         with datei:
             for nummer, zeile in enumerate(datei, start=1):
@@ -121,6 +122,24 @@ def daten_laden() -> dict:
         print(f"Achtung: {ungueltige_zeilen} ungültige Zeilen fallen beim nächsten Speichern weg.")
         print(f"Die Originaldatei wurde als {BACKUPDATEI.name} gesichert.")
     return daten
+
+
+# Kopiert die Demo-Daten als budgetdaten.txt.
+def demodaten_kopieren() -> None:
+    """
+    Kopiert testdaten/demo_budgetdaten.txt als budgetdaten.txt.
+
+    Die Demo-Datei selbst bleibt dabei unverändert.
+
+    Returns:
+        None: Kein Rückgabewert.
+    """
+    try:
+        shutil.copy(DEMODATEI, DATENDATEI)
+    except FileNotFoundError:
+        print("Die Demo-Datei wurde nicht gefunden.")
+    else:
+        print("Demo-Daten geladen.")
 
 
 # Baut den Dateiinhalt Zeile für Zeile auf.

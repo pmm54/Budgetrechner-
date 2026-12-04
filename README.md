@@ -153,7 +153,7 @@ Das Programm schreibt die Daten in **`budgetdaten.txt`** neben `daten.py`. Jede 
 | `ARCHIV` | Archivmonat und Monatsbudget in Rappen. |
 | `ARCHIVAUSGABE` | Archivmonat, Betrag in Rappen und Kategorie. |
 
-Beim Start werden vorhandene Daten geladen. Ohne Speicherdatei beginnt die Anwendung mit leeren Daten. Ungültige Zeilen, zum Beispiel ein Betrag aus Buchstaben oder ein unbekannter Datensatztyp, werden mit einer Warnung übersprungen. Weil sie beim nächsten Speichern wegfallen, wird die Originaldatei dann zuerst als `budgetdaten_backup.txt` gesichert. Beim Speichern werden zuerst alle Zeilen erstellt und erst danach geschrieben; tritt vorher ein Fehler auf, bleibt die bisherige Datei unverändert. Änderungen an Budget, Buchungen, Zahlungsregeln und Archiv werden durch die jeweiligen Story-Funktionen gespeichert. Kategorien aus der separaten Kategorieverwaltung werden nicht gespeichert.
+Beim Start werden vorhandene Daten geladen. Ohne Speicherdatei fragt die Anwendung, ob die Demo-Daten geladen werden sollen; mit `n` beginnt sie mit leeren Daten. Ungültige Zeilen, zum Beispiel ein Betrag aus Buchstaben oder ein unbekannter Datensatztyp, werden mit einer Warnung übersprungen. Weil sie beim nächsten Speichern wegfallen, wird die Originaldatei dann zuerst als `budgetdaten_backup.txt` gesichert. Beim Speichern werden zuerst alle Zeilen erstellt und erst danach geschrieben; tritt vorher ein Fehler auf, bleibt die bisherige Datei unverändert. Änderungen an Budget, Buchungen, Zahlungsregeln und Archiv werden durch die jeweiligen Story-Funktionen gespeichert. Kategorien aus der separaten Kategorieverwaltung werden nicht gespeichert.
 
 ### Archivierung
 
@@ -186,7 +186,18 @@ Voraussetzung ist eine installierte Python-3-Umgebung. Die verwendeten Unterrich
 
 ### Demo-Daten
 
-Für Tests und die Präsentation liegen im Ordner `testdaten/` vorbereitete Dateien. Um eine davon zu verwenden, wird sie als `budgetdaten.txt` in den Projektordner kopiert (eine vorhandene `budgetdaten.txt` wird dabei überschrieben):
+Für Tests und die Präsentation liegen im Ordner `testdaten/` vorbereitete Dateien.
+
+**Beim ersten Start** (es gibt noch keine `budgetdaten.txt`) fragt das Programm:
+
+```text
+Noch keine gespeicherten Daten gefunden.
+Demo-Daten mit Beispielbudget laden? (j = ja / n = nein):
+```
+
+Mit `j` wird `testdaten/demo_budgetdaten.txt` als `budgetdaten.txt` kopiert und alle Funktionen sind sofort vorführbar; mit `n` startet das Programm leer. Gibt es bereits eine `budgetdaten.txt`, erscheint die Frage nicht.
+
+Eine Testdatei lässt sich auch jederzeit manuell laden, indem sie als `budgetdaten.txt` kopiert wird (eine vorhandene `budgetdaten.txt` wird dabei überschrieben):
 
 ```bash
 cp testdaten/demo_budgetdaten.txt budgetdaten.txt
