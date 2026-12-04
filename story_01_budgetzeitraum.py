@@ -1,18 +1,40 @@
-from datetime import date, datetime
+"""Story 1: Budgetzeitraum festlegen und anzeigen.
+
+Enthält ausserdem die Eingabe- und Formatierungshilfen, die auch die
+anderen Storys verwenden (Monat, Betrag, Geldanzeige).
+"""
+
+from datetime import datetime
 
 from daten import daten_speichern
+
+MAXIMALE_DAUER: int = 120  # Höchstens 10 Jahre
+ERSTES_JAHR: int = 2000
+LETZTES_JAHR: int = 2100
+ABBRUCH_HINWEIS: str = "Enter ohne Eingabe = Abbrechen"
+
+
+# Meldet, dass eine Eingabe abgebrochen wurde.
+def abbruch_melden() -> None:
+    """
+    Zeigt an, dass abgebrochen wurde und nichts verändert ist.
+
+    Returns:
+        None: Kein Rückgabewert.
+    """
+    print("Abgebrochen. Es wurde nichts verändert.")
 
 
 # Bereitet Geldbeträge für die Anzeige auf.
 def geld_formatieren(rappen: int) -> str:
     """
-    Zerlegt ganze Rappen in Vorzeichen, Franken und zwei Rappenstellen.
+    Wandelt einen Betrag in Rappen in den Text "CHF Franken.Rappen" um.
 
     Args:
-        rappen (int): Geldbetrag in Rappen.
+        rappen (int): Geldbetrag in Rappen, darf negativ sein.
 
     Returns:
-        str: Betrag im Format CHF Franken.Rappen.
+        str: Zum Beispiel "CHF 12.50" oder "CHF -3.05".
     """
     vorzeichen: str = ""
     if rappen < 0:
@@ -22,64 +44,92 @@ def geld_formatieren(rappen: int) -> str:
     return f"CHF {vorzeichen}{franken}.{rest:02d}"
 
 
-# Prüft eine Ganzzahleingabe.
+# Prüft, ob ein Text nur aus Ziffern besteht.
 def ist_nichtnegative_ganzzahl(text: str) -> bool:
     """
-    Akzeptiert ausschliesslich nichtleere Texte aus ASCII-Ziffern.
+    Prüft, ob der Text eine ganze Zahl ab 0 ist, z. B. "0", "12" oder "007".
 
     Args:
         text (str): Zu prüfender Text.
 
     Returns:
-        bool: True bei mindestens einer ASCII-Ziffer, sonst False.
+        bool: True, wenn der Text nur aus den Ziffern 0 bis 9 besteht.
     """
     return text.isascii() and text.isdigit()
 
 
-# Fragt einen gültigen Monat ab.
+# Prüft, ob ein Text ein gültiger Monat im Format JJJJ-MM ist.
+def ist_gueltiger_monat(text: str) -> bool:
+    """
+    Prüft einen Monat streng im Format JJJJ-MM.
+
+    Gültig ist nur genau dieses Format mit vier Ziffern für das Jahr,
+    einem Bindestrich und zwei Ziffern für den Monat, z. B. "2026-09".
+    "2026-9", "26-09" oder "2026/09" sind ungültig.
+
+    Args:
+        text (str): Zu prüfender Text.
+
+    Returns:
+        bool: True, wenn der Text ein gültiger Monat im erlaubten Bereich ist.
+    """
+    try:
+        datum: datetime = datetime.strptime(text, "%Y-%m")
+    except ValueError:
+        return False
+    else:
+        # Zurückformatieren muss genau die Eingabe ergeben, sonst war das
+        # Format nicht exakt JJJJ-MM (z. B. "2026-9" ergäbe "2026-09").
+        return datum.strftime("%Y-%m") == text and ERSTES_JAHR <= datum.year <= LETZTES_JAHR
+
+
+# Fragt einen Monat ab, bis er gültig ist.
 def monat_eingeben(aufforderung: str) -> str:
     """
-    Prüft die Konsoleneingabe mit datetime und verlangt das Format JJJJ-MM.
+    Fragt so lange nach einem Monat im Format JJJJ-MM, bis er gültig ist.
 
     Args:
-        aufforderung (str): Beschriftung der Eingabe.
+        aufforderung (str): Text vor der Eingabe, z. B. "Startmonat".
 
     Returns:
-        str: Gültiger Monat JJJJ-MM oder leerer Text bei Fehlern.
+        str: Monat im Format JJJJ-MM oder "" bei leerer Eingabe (Abbruch).
     """
-    monat: str = input(aufforderung + " (JJJJ-MM): ").strip()
-    try:
-        datum: datetime = datetime.strptime(monat, "%Y-%m")
-        if len(monat) == 7 and monat.isascii():
-            return f"{datum.year:04d}-{datum.month:02d}"
-    except ValueError:
-        pass
-    print("Bitte einen gültigen Monat eingeben, zum Beispiel 2026-09.")
-    return ""
+    while True:
+        eingabe: str = input(
+            f"{aufforderung} (JJJJ-MM, z. B. 2026-09 | {ABBRUCH_HINWEIS}): "
+        ).strip()
+        if eingabe == "":
+            abbruch_melden()
+            return ""
+        if ist_gueltiger_monat(eingabe):
+            return eingabe
+        print(
+            f"„{eingabe}“ ist kein gültiger Monat. Bitte JJJJ-MM zwischen "
+            f"{ERSTES_JAHR} und {LETZTES_JAHR} eingeben, zum Beispiel 2026-09."
+        )
 
 
-# Ermöglicht Berechnungen über Jahresgrenzen.
+# Macht Monate vergleichbar, auch über den Jahreswechsel.
 def monatsnummer_berechnen(monat: str) -> int:
     """
-    Berechnet aus JJJJ-MM eine fortlaufende Nummer mit zwölf Monaten je Jahr.
+    Rechnet einen Monat in eine fortlaufende Nummer um.
+
+    Dadurch folgt auf Dezember 2026 direkt Januar 2027 (Nummer + 1).
 
     Args:
-        monat (str): Gültiger Monat im Format JJJJ-MM.
+        monat (str): Monat im Format JJJJ-MM.
 
     Returns:
-        int: Jahr mal zwölf plus Monatsnummer minus eins.
+        int: Jahr mal 12 plus Monat minus 1.
     """
-    # Fortlaufende Monatsnummer, damit Dezember und Januar aufeinanderfolgen.
     datum: datetime = datetime.strptime(monat, "%Y-%m")
-    jahr: int = datum.year
-    monat_im_jahr: int = datum.month
-    return jahr * 12 + monat_im_jahr - 1
+    return datum.year * 12 + datum.month - 1
 
 
-# Bereitet eine Monatsnummer für die Anzeige auf.
+# Macht aus einer Monatsnummer wieder einen Monat.
 def monat_aus_monatsnummer(nummer: int) -> str:
     """
-    Ermittelt Jahr und Monat durch Division und formatiert sie als JJJJ-MM.
+    Rechnet eine fortlaufende Monatsnummer zurück in einen Monat.
 
     Args:
         nummer (int): Fortlaufende Monatsnummer.
@@ -89,52 +139,133 @@ def monat_aus_monatsnummer(nummer: int) -> str:
     """
     jahr: int = nummer // 12
     monat_im_jahr: int = nummer % 12 + 1
-    datum: date = date(jahr, monat_im_jahr, 1)
-    return f"{datum.year:04d}-{datum.month:02d}"
+    return f"{jahr:04d}-{monat_im_jahr:02d}"
 
 
-# Fragt einen Geldbetrag ab.
-def betrag_eingeben(aufforderung: str) -> int:
+# Wandelt einen CHF-Text in Rappen um.
+def text_in_rappen_umwandeln(text: str) -> int:
     """
-    Prüft CHF-Text mit Punkt oder Komma und rechnet ganzzahlig in Rappen um.
+    Wandelt einen Betrag wie "12", "12.5" oder "12,50" in Rappen um.
+
+    Es wird ganzzahlig gerechnet, damit keine Rundungsfehler entstehen.
 
     Args:
-        aufforderung (str): Beschriftung der Betragseingabe.
+        text (str): Eingegebener Betrag in CHF.
 
     Returns:
-        int: Betrag in Rappen oder -1 bei ungültiger Eingabe.
+        int: Betrag in Rappen oder -1, wenn der Text ungültig ist.
     """
-    eingabe: str = input(aufforderung + " in CHF: ").strip()
-    eingabe = eingabe.replace(",", ".")
-    teile: list[str] = eingabe.split(".")
-    if len(teile) > 2 or not ist_nichtnegative_ganzzahl(teile[0]):
-        print("Bitte einen gültigen Betrag eingeben, zum Beispiel 2400.00.")
+    teile: list[str] = text.replace(",", ".").split(".")
+    franken: str = teile[0]
+    if len(teile) > 2 or not ist_nichtnegative_ganzzahl(franken):
         return -1
-
-    franken: str = teile[0].lstrip("0")
     if len(franken) > 12:
-        print("Der Betrag ist zu gross.")
         return -1
-    betrag: int = 0
-    if franken != "":
-        betrag = int(franken) * 100
 
+    rappen: str = "00"
     if len(teile) == 2:
-        nachkomma: str = teile[1]
-        if not ist_nichtnegative_ganzzahl(nachkomma) or len(nachkomma) > 2:
-            print("Bitte höchstens zwei Nachkommastellen eingeben.")
+        rappen = teile[1]
+        if not ist_nichtnegative_ganzzahl(rappen) or len(rappen) > 2:
             return -1
-        if len(nachkomma) == 1:
-            nachkomma = nachkomma + "0"
-        betrag = betrag + int(nachkomma)
+        rappen = rappen.ljust(2, "0")  # "5" wird zu "50"
 
-    return betrag
+    return int(franken) * 100 + int(rappen)
+
+
+# Fragt einen Geldbetrag ab, bis er gültig ist.
+def betrag_eingeben(aufforderung: str) -> int:
+    """
+    Fragt so lange nach einem Betrag in CHF, bis er gültig ist.
+
+    Args:
+        aufforderung (str): Text vor der Eingabe, z. B. "Gesamtbudget".
+
+    Returns:
+        int: Betrag in Rappen oder -1 bei leerer Eingabe (Abbruch).
+    """
+    while True:
+        eingabe: str = input(
+            f"{aufforderung} in CHF (z. B. 45.50 | {ABBRUCH_HINWEIS}): "
+        ).strip()
+        if eingabe == "":
+            abbruch_melden()
+            return -1
+        betrag: int = text_in_rappen_umwandeln(eingabe)
+        if betrag >= 0:
+            return betrag
+        print(
+            f"„{eingabe}“ ist kein gültiger Betrag. Bitte eine Zahl mit "
+            "höchstens zwei Nachkommastellen eingeben, zum Beispiel 2400.00."
+        )
+
+
+# Fragt die Anzahl Monate ab, bis sie gültig ist.
+def dauer_eingeben() -> int:
+    """
+    Fragt so lange nach der Anzahl Monate, bis eine Zahl von 1 bis 120 kommt.
+
+    Returns:
+        int: Anzahl Monate oder 0 bei leerer Eingabe (Abbruch).
+    """
+    while True:
+        eingabe: str = input(
+            f"Wie viele Monate soll das Budget dauern? "
+            f"(1 bis {MAXIMALE_DAUER} | {ABBRUCH_HINWEIS}): "
+        ).strip()
+        if eingabe == "":
+            abbruch_melden()
+            return 0
+        if ist_nichtnegative_ganzzahl(eingabe) and 1 <= int(eingabe) <= MAXIMALE_DAUER:
+            return int(eingabe)
+        print(
+            f"„{eingabe}“ ist keine gültige Anzahl. "
+            f"Bitte eine ganze Zahl von 1 bis {MAXIMALE_DAUER} eingeben."
+        )
+
+
+# Fragt eine Ja/Nein-Bestätigung ab.
+def bestaetigung_abfragen(frage: str) -> bool:
+    """
+    Fragt so lange nach j oder n, bis eine dieser Antworten kommt.
+
+    Args:
+        frage (str): Frage an den Benutzer, z. B. "Budget speichern?".
+
+    Returns:
+        bool: True bei j (ja), False bei n (nein).
+    """
+    while True:
+        antwort: str = input(f"{frage} (j = ja / n = nein): ").strip().lower()
+        if antwort == "j":
+            return True
+        if antwort == "n":
+            return False
+        print(f"„{antwort}“ ist keine gültige Antwort. Bitte j oder n eingeben.")
+
+
+# Berechnet den letzten Monat des Budgetzeitraums.
+def endmonat_berechnen(budget: dict) -> str:
+    """
+    Berechnet aus Startmonat und Dauer den letzten Monat des Zeitraums.
+
+    Args:
+        budget (dict): Budget mit "start" und "dauer".
+
+    Returns:
+        str: Endmonat im Format JJJJ-MM.
+    """
+    ende: int = monatsnummer_berechnen(budget["start"]) + budget["dauer"] - 1
+    return monat_aus_monatsnummer(ende)
 
 
 # Erfasst den Budgetzeitraum.
 def budget_erfassen(daten: dict) -> None:
     """
-    Prüft Start, positive Dauer und Gesamtbetrag und speichert das Budget.
+    Fragt Startmonat, Dauer und Gesamtbudget ab und speichert das Budget.
+
+    Ein bestehendes Budget wird zuerst angezeigt. Vor dem Speichern sieht
+    der Benutzer alle Eingaben und muss bestätigen. Bei leerer Eingabe wird
+    abgebrochen und nichts gespeichert.
 
     Args:
         daten (dict): Gemeinsame Programmdaten.
@@ -142,32 +273,33 @@ def budget_erfassen(daten: dict) -> None:
     Returns:
         None: Kein Rückgabewert.
     """
+    print("\n--- Budgetzeitraum festlegen ---")
+    if daten["budget"]:
+        print("Aktuelles Budget (wird beim Speichern ersetzt):")
+        budget_anzeigen(daten["budget"])
+        print()
+    print("Das Gesamtbudget gilt für den ganzen Zeitraum und wird")
+    print("gleichmässig auf die Monate verteilt.")
+    print(f"Hinweis: {ABBRUCH_HINWEIS}. Dann wird nichts verändert.")
+
     start: str = monat_eingeben("Startmonat")
     if start == "":
         return
-
-    eingabe: str = input("Anzahl Monate: ").strip()
-    if not ist_nichtnegative_ganzzahl(eingabe):
-        print("Bitte eine positive ganze Anzahl Monate eingeben.")
+    dauer: int = dauer_eingeben()
+    if dauer == 0:
         return
-    eingabe = eingabe.lstrip("0")
-    if eingabe == "":
-        print("Bitte eine positive ganze Anzahl Monate eingeben.")
-        return
-    if len(eingabe) > 6:
-        print("Der Endmonat liegt ausserhalb des gültigen Zeitraums.")
-        return
-    dauer: int = int(eingabe)
-    ende: int = monatsnummer_berechnen(start) + dauer - 1
-    if ende > monatsnummer_berechnen(date.max.strftime("%Y-%m")):
-        print("Der Endmonat liegt ausserhalb des gültigen Zeitraums.")
-        return
-
-    betrag: int = betrag_eingeben("Gesamtbudget")
+    betrag: int = betrag_eingeben(f"Gesamtbudget für alle {dauer} Monate")
     if betrag < 0:
         return
 
-    daten["budget"] = {"start": start, "dauer": dauer, "betrag": betrag}
+    neues_budget: dict = {"start": start, "dauer": dauer, "betrag": betrag}
+    print("\nIhre Eingaben:")
+    budget_anzeigen(neues_budget)
+    if not bestaetigung_abfragen("Budget speichern?"):
+        print("Nicht gespeichert. Das bisherige Budget bleibt unverändert.")
+        return
+
+    daten["budget"] = neues_budget
     daten_speichern(daten)
     print("Budgetzeitraum gespeichert.")
 
@@ -175,7 +307,10 @@ def budget_erfassen(daten: dict) -> None:
 # Zeigt das erfasste Budget an.
 def budget_anzeigen(budget: dict) -> None:
     """
-    Ermittelt den Endmonat aus Start und Dauer und gibt den Gesamtbetrag aus.
+    Zeigt Startmonat, Endmonat, Dauer, Gesamtbudget und Budget pro Monat an.
+
+    Geht das Budget nicht genau auf, erhalten die ersten Monate je einen
+    Rappen mehr. Darum steht dann "ca." vor dem Monatsbetrag.
 
     Args:
         budget (dict): Budget mit Startmonat, Dauer und Betrag in Rappen.
@@ -186,7 +321,12 @@ def budget_anzeigen(budget: dict) -> None:
     if not budget:
         print("Es wurde noch kein Budget erfasst.")
         return
-    ende: int = monatsnummer_berechnen(budget["start"]) + budget["dauer"] - 1
-    print(f"Startmonat: {budget['start']}")
-    print(f"Endmonat: {monat_aus_monatsnummer(ende)}")
-    print(f"Gesamtbudget: {geld_formatieren(budget['betrag'])}")
+    print(f"  Startmonat:    {budget['start']}")
+    print(f"  Endmonat:      {endmonat_berechnen(budget)}")
+    print(f"  Anzahl Monate: {budget['dauer']}")
+    print(f"  Gesamtbudget:  {geld_formatieren(budget['betrag'])}")
+    pro_monat: int = budget["betrag"] // budget["dauer"]
+    ungefaehr: str = ""
+    if budget["betrag"] % budget["dauer"] != 0:
+        ungefaehr = "ca. "
+    print(f"  Pro Monat:     {ungefaehr}{geld_formatieren(pro_monat)}")

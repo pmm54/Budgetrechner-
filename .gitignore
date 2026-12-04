@@ -21,3 +21,4 @@ venv/
 budgetdaten.txt
 budgetdaten.json
 budgetdaten_test.json
+budgetdaten_backup.txt

@@ -1,83 +1,174 @@
+"""Lesen und Schreiben der Programmdaten in der Datei budgetdaten.txt.
+
+Jede Zeile ist ein Datensatz. Die Felder sind mit | getrennt, zum Beispiel:
+    AUSGABE|2026-11|4550|Lebensmittel
+"""
+
+import shutil
 from pathlib import Path
+from typing import TextIO
 
 DATENDATEI: Path = Path(__file__).with_name("budgetdaten.txt")
+BACKUPDATEI: Path = Path(__file__).with_name("budgetdaten_backup.txt")
 
 
-# Lädt Budget, Einnahmen, Ausgaben und Archiv aus der TXT-Datei.
-def daten_laden() -> dict:
+# Erstellt die leere Grundstruktur der Programmdaten.
+def leere_daten_erstellen() -> dict:
     """
-    Lädt Budget, Einnahmen, Ausgaben und Archiv aus der TXT-Datei.
+    Erstellt das Dictionary, in dem alle Programmdaten liegen.
 
     Returns:
-        dict: Budget, Einnahmen, Ausgaben und Archiv; ohne Datei leer.
+        dict: Leeres Budget, leere Listen und leeres Archiv.
     """
-    daten: dict = {
+    return {
         "budget": {},
-        "ausgaben": [],
         "einnahmen": [],
+        "ausgaben": [],
+        "wiederkehrende_einnahmen": [],
+        "wiederkehrende_ausgaben": [],
         "archiv": {},
-        "wiederkehrende_ausgaben":[],
-        "wiederkehrende_einnahmen":[],
     }
 
-    if not DATENDATEI.exists():
-        return daten
 
-    with open(DATENDATEI, "r", encoding="utf-8") as datei:
-        for zeile in datei:
-            # Die Kategorie steht am Ende und darf selbst ein | enthalten.
-            teile: list[str] = zeile.rstrip("\n").split("|")
-            art: str = teile[0]
-            monat: str = teile[1]
+# Liest eine einzelne Zeile der Datei ein.
+def zeile_einlesen(daten: dict, zeile: str) -> None:
+    """
+    Wandelt eine Zeile der Datei um und legt sie in den Programmdaten ab.
 
-            if art == "BUDGET":
-                daten["budget"] = {
-                    "start": monat,
-                    "dauer": int(teile[2]),
-                    "betrag": int(teile[3]),
-                }
-            elif art == "ARCHIV":
-                daten["archiv"][monat] = {
-                    "budget": int(teile[2]),
-                    "ausgaben": [],
-                }
-            elif art== "WIEDERKEHRENDE_AUSGABEN":
-                daten["wiederkehrende_ausgaben"].append({
-                    "monat":teile[1],
-                    "betrag":int(teile[2]),
-                    "kategorie":teile[3],
-                    "intervall":teile[4],
-                    "naechste_faelligkeit":teile[5],
-                    "aktiv":teile[6] == "True"
-                })
-            elif art == "WIEDERKEHRENDE_EINNAHMEN":
-                daten["wiederkehrende_einnahmen"].append({
-                    "monat":teile[1],
-                    "betrag": int(teile[2]),
-                    "kategorie": teile[3],
-                    "intervall": teile[4],
-                    "naechste_faelligkeit": teile[5],
-                    "aktiv": teile[6] == "True"
-                })
-            else:
-                eintrag: dict = {
-                    "monat": monat,
-                    "betrag": int(teile[2]),
-                    "kategorie": teile[3],
-                }
-                if art == "AUSGABE":
-                    daten["ausgaben"].append(eintrag)
-                elif art == "EINNAHME":
-                    daten["einnahmen"].append(eintrag)
-                elif art == "ARCHIVAUSGABE":
-                    daten["archiv"][monat]["ausgaben"].append(eintrag)
+    Args:
+        daten (dict): Gemeinsame Programmdaten.
+        zeile (str): Eine Zeile ohne Zeilenumbruch.
 
+    Returns:
+        None: Kein Rückgabewert.
+
+    Raises:
+        ValueError, IndexError, KeyError: Wenn die Zeile ungültig ist.
+    """
+    teile: list[str] = zeile.split("|")
+    art: str = teile[0]
+    monat: str = teile[1]
+
+    if art == "BUDGET":
+        daten["budget"] = {
+            "start": monat,
+            "dauer": int(teile[2]),
+            "betrag": int(teile[3]),
+        }
+    elif art == "ARCHIV":
+        daten["archiv"][monat] = {"budget": int(teile[2]), "ausgaben": []}
+    elif art in ("WIEDERKEHRENDE_EINNAHMEN", "WIEDERKEHRENDE_AUSGABEN"):
+        # Die letzten drei Felder sind fix. Alles dazwischen ist die
+        # Kategorie, damit sie selbst auch ein | enthalten darf.
+        regel: dict = {
+            "monat": monat,
+            "betrag": int(teile[2]),
+            "kategorie": "|".join(teile[3:-3]),
+            "intervall": teile[-3],
+            "naechste_faelligkeit": teile[-2],
+            "aktiv": teile[-1] == "True",
+        }
+        daten[art.lower()].append(regel)
+    elif art in ("EINNAHME", "AUSGABE", "ARCHIVAUSGABE"):
+        # Die Kategorie steht am Ende und darf selbst ein | enthalten.
+        eintrag: dict = {
+            "monat": monat,
+            "betrag": int(teile[2]),
+            "kategorie": "|".join(teile[3:]),
+        }
+        if art == "EINNAHME":
+            daten["einnahmen"].append(eintrag)
+        elif art == "AUSGABE":
+            daten["ausgaben"].append(eintrag)
+        else:
+            daten["archiv"][monat]["ausgaben"].append(eintrag)
+    else:
+        raise ValueError(f"Unbekannter Datensatztyp: {art}")
+
+
+# Lädt alle Daten aus der TXT-Datei.
+def daten_laden() -> dict:
+    """
+    Lädt Budget, Buchungen, wiederkehrende Zahlungen und Archiv.
+
+    Fehlt die Datei, startet das Programm mit leeren Daten.
+    Ungültige Zeilen werden mit einer Warnung übersprungen.
+
+    Returns:
+        dict: Gemeinsame Programmdaten.
+    """
+    daten: dict = leere_daten_erstellen()
+    ungueltige_zeilen: int = 0
+    try:
+        datei: TextIO = open(DATENDATEI, "r", encoding="utf-8")
+    except FileNotFoundError:
+        print("Noch keine gespeicherten Daten gefunden. Start mit leeren Daten.")
+    else:
+        with datei:
+            for nummer, zeile in enumerate(datei, start=1):
+                zeile = zeile.rstrip("\n")
+                if zeile.strip() == "":
+                    continue
+                try:
+                    zeile_einlesen(daten, zeile)
+                except (ValueError, IndexError, KeyError):
+                    print(f"Warnung: Zeile {nummer} ist ungültig und wird übersprungen.")
+                    ungueltige_zeilen = ungueltige_zeilen + 1
+
+    if ungueltige_zeilen > 0:
+        # Originaldatei sichern, weil ungültige Zeilen beim Speichern wegfallen.
+        shutil.copy(DATENDATEI, BACKUPDATEI)
+        print(f"Achtung: {ungueltige_zeilen} ungültige Zeilen fallen beim nächsten Speichern weg.")
+        print(f"Die Originaldatei wurde als {BACKUPDATEI.name} gesichert.")
     return daten
 
-# Speichert Budget, Einnahmen, Ausgaben und Archiv in der TXT-Datei.
+
+# Baut den Dateiinhalt Zeile für Zeile auf.
+def zeilen_erstellen(daten: dict) -> list[str]:
+    """
+    Wandelt die Programmdaten in die Zeilen der TXT-Datei um.
+
+    Args:
+        daten (dict): Gemeinsame Programmdaten.
+
+    Returns:
+        list[str]: Alle Zeilen inklusive Zeilenumbruch.
+    """
+    zeilen: list[str] = []
+
+    budget: dict = daten["budget"]
+    if budget:
+        zeilen.append(f"BUDGET|{budget['start']}|{budget['dauer']}|{budget['betrag']}\n")
+
+    for art, kennung in (("einnahmen", "EINNAHME"), ("ausgaben", "AUSGABE")):
+        for eintrag in daten[art]:
+            zeilen.append(
+                f"{kennung}|{eintrag['monat']}|{eintrag['betrag']}|{eintrag['kategorie']}\n"
+            )
+
+    for art in ("wiederkehrende_einnahmen", "wiederkehrende_ausgaben"):
+        for regel in daten[art]:
+            zeilen.append(
+                f"{art.upper()}|{regel['monat']}|{regel['betrag']}|{regel['kategorie']}"
+                f"|{regel['intervall']}|{regel['naechste_faelligkeit']}|{regel['aktiv']}\n"
+            )
+
+    for monat, archiveintrag in daten["archiv"].items():
+        zeilen.append(f"ARCHIV|{monat}|{archiveintrag['budget']}\n")
+        for ausgabe in archiveintrag["ausgaben"]:
+            zeilen.append(f"ARCHIVAUSGABE|{monat}|{ausgabe['betrag']}|{ausgabe['kategorie']}\n")
+
+    return zeilen
+
+
+# Speichert alle Daten in der TXT-Datei.
 def daten_speichern(daten: dict) -> None:
     """
-    Speichert Budget, Einnahmen, Ausgaben und Archiv in der TXT-Datei.
+    Speichert alle Programmdaten in der TXT-Datei.
+
+    Die Zeilen werden zuerst vollständig erstellt und erst danach in die
+    Datei geschrieben. Tritt beim Erstellen ein Fehler auf, bleibt die
+    bisherige Datei unverändert.
 
     Args:
         daten (dict): Gemeinsame Programmdaten.
@@ -85,50 +176,9 @@ def daten_speichern(daten: dict) -> None:
     Returns:
         None: Kein Rückgabewert.
     """
-    with open(DATENDATEI, "w", encoding="utf-8") as datei:
-        budget: dict = daten["budget"]
-        if budget != {}:
-            datei.write(
-                f"BUDGET|{budget['start']}|{budget['dauer']}"
-                f"|{budget['betrag']}\n"
-            )
-
-        for ausgabe in daten["ausgaben"]:
-            datei.write(
-                f"AUSGABE|{ausgabe['monat']}|{ausgabe['betrag']}"
-                f"|{ausgabe['kategorie']}\n"
-            )
-
-        for einnahme in daten.get("einnahmen", []):
-            datei.write(
-                f"EINNAHME|{einnahme['monat']}|{einnahme['betrag']}"
-                f"|{einnahme['kategorie']}\n"
-            )
-
-        for monat in daten["archiv"]:
-            eintrag: dict = daten["archiv"][monat]
-            datei.write(f"ARCHIV|{monat}|{eintrag['budget']}\n")
-            for ausgabe in eintrag["ausgaben"]:
-                datei.write(
-                    f"ARCHIVAUSGABE|{monat}|{ausgabe['betrag']}"
-                    f"|{ausgabe['kategorie']}\n"
-                )
-        for wiederkehrende_ausgaben in daten ["wiederkehrende_ausgaben"]:
-            datei.write(
-                    f"WIEDERKEHRENDE_AUSGABEN|{wiederkehrende_ausgaben['monat']}"
-                    f"|{wiederkehrende_ausgaben['betrag']}"
-                    f"|{wiederkehrende_ausgaben['kategorie']}"
-                    f"|{wiederkehrende_ausgaben['intervall']}"
-                    f"|{wiederkehrende_ausgaben['naechste_faelligkeit']}"
-                    f"|{wiederkehrende_ausgaben['aktiv']}\n"
-                )
-        for wiederkehrende_einnahmen in daten ["wiederkehrende_einnahmen"]:
-                    datei.write(
-                            f"WIEDERKEHRENDE_EINNAHMEN|{wiederkehrende_einnahmen['monat']}"
-                            f"|{wiederkehrende_einnahmen['betrag']}"
-                            f"|{wiederkehrende_einnahmen['kategorie']}"
-                            f"|{wiederkehrende_einnahmen['intervall']}"
-                            f"|{wiederkehrende_einnahmen['naechste_faelligkeit']}"
-                            f"|{wiederkehrende_einnahmen['aktiv']}\n"
-                        )
-
+    zeilen: list[str] = zeilen_erstellen(daten)
+    try:
+        with open(DATENDATEI, "w", encoding="utf-8") as datei:
+            datei.writelines(zeilen)
+    except OSError:
+        print("Fehler: Die Daten konnten nicht gespeichert werden.")
