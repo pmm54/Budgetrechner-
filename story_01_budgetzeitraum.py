@@ -215,7 +215,11 @@ def dauer_eingeben() -> int:
         if eingabe == "":
             abbruch_melden()
             return 0
-        if ist_nichtnegative_ganzzahl(eingabe) and 1 <= int(eingabe) <= MAXIMALE_DAUER:
+        if (
+            ist_nichtnegative_ganzzahl(eingabe)
+            and len(eingabe) <= 12
+            and 1 <= int(eingabe) <= MAXIMALE_DAUER
+        ):
             return int(eingabe)
         print(
             f"„{eingabe}“ ist keine gültige Anzahl. "
