@@ -6,7 +6,7 @@ Der Budgetrechner ist eine lokale Kommandozeilenanwendung zur Planung eines Budg
 
 Das Projekt entsteht als Gruppenarbeit im Modul **Grundlagen Programmieren** im **BSc Wirtschaftsinformatik an der FHNW**. Die Umsetzung verwendet Python und eine einfache TXT-Datei zur Speicherung.
 
-**Projektstand:** Die Storys 1, 3, 5, 6, 7 und 9 sind umgesetzt. Die Storys 2 und 4 sind teilweise umgesetzt. Für Story 8 besteht im Menü ein Platzhalter. Die Einschränkungen sind am Ende dieser README beschrieben.
+**Projektstand:** Alle neun User Stories sind umgesetzt. Der Budgetrechner unterstützt die Verwaltung von Kategorien, die Erfassung einmaliger und monatlich wiederkehrender Einnahmen und Ausgaben, die automatische Nachbuchung fälliger Zahlungen sowie die Suche und Filterung von Transaktionen. Sämtliche Programmdaten werden dauerhaft in einer lokalen TXT-Datei gespeichert. Die bekannten Einschränkungen sind am Ende dieser README beschrieben.
 
 ## Analyse
 
@@ -16,7 +16,11 @@ Ohne eine gemeinsame Übersicht müssen Einnahmen, Ausgaben und verfügbare Betr
 
 ### Szenario
 
-Ein Benutzer legt einen Startmonat, die Anzahl Monate und einen Gesamtbudgetbetrag fest. Anschliessend erfasst er Einnahmen und Ausgaben mit Buchungsmonat, Kategorie und Betrag. Er kann vorhandene Buchungen bearbeiten oder löschen, die Ausgaben eines Monats ansehen und die Differenz zwischen Einnahmen und Ausgaben berechnen lassen. Ein vergangener Monat mit Budget und Ausgaben kann archiviert und später wieder geöffnet werden.
+Ein Benutzer legt einen Startmonat, die Anzahl Monate und einen Gesamtbudgetbetrag fest. Anschliessend kann er Kategorien verwalten sowie einmalige und monatlich wiederkehrende Einnahmen und Ausgaben mit Buchungsmonat, Kategorie und Betrag erfassen.
+
+Einmalige Buchungen können bearbeitet oder gelöscht werden. Wiederkehrende Zahlungen werden bei Fälligkeit automatisch gebucht und können deaktiviert werden.
+
+Der Benutzer kann die Ausgaben eines Monats ansehen, die Differenz zwischen Einnahmen und Ausgaben berechnen und Zahlungen nach Kategorie, Zeitraum oder Suchbegriff filtern. Vergangene Monate mit Budget und Ausgaben können archiviert und später wieder geöffnet werden. Alle gespeicherten Daten bleiben nach einem Neustart erhalten.
 
 ### Benutzerrollen
 
@@ -25,14 +29,34 @@ Es gibt eine fachliche Rolle: den **Benutzer**, der seine lokalen Budgetdaten ve
 ## Hauptfunktionen
 
 - Budgetzeitraum mit Startmonat, positiver Anzahl Monate und Gesamtbetrag festlegen und anzeigen.
-- Kategorien hinzufügen, anzeigen und nach Bestätigung löschen.
+
+- Eigene Kategorien hinzufügen, anzeigen, umbenennen und löschen.
+
+- Das Löschen von Kategorien verhindern, wenn diese noch verwendet werden.
+
+- Kategorien dauerhaft speichern und beim Programmstart laden.
+
 - Einmalige Einnahmen und Ausgaben mit Monat, Kategorie und Betrag erfassen, bearbeiten und löschen.
-- Monatliche Regeln für wiederkehrende Einnahmen und Ausgaben hinterlegen.
+
+- Monatlich wiederkehrende Einnahmen und Ausgaben hinterlegen.
+
+- Fällige wiederkehrende Zahlungen automatisch buchen und verpasste Monate nachbuchen.
+
+- Wiederkehrende Zahlungen deaktivieren, um zukünftige automatische Buchungen zu verhindern.
+
 - Verfügbares Monatsbudget aus den tatsächlich erfassten Einnahmen und Ausgaben berechnen.
+
 - Bei höheren Ausgaben eine Warnung mit dem Fehlbetrag anzeigen.
+
 - Monatsausgaben insgesamt und pro Kategorie anzeigen; ohne Buchungen beträgt die Summe CHF 0.00.
+
+- Einmalige Transaktionen und wiederkehrende Zahlungsregeln nach Kategorie, Zeitraum oder Suchbegriff suchen und filtern.
+
+- Aktive und inaktive wiederkehrende Zahlungsregeln in den Suchergebnissen entsprechend kennzeichnen.
+
 - Vergangene Monatsbudgets und zugehörige Ausgaben archivieren und wieder aufrufen.
-- Budget, Buchungen, Zahlungsregeln und Archiv in einer TXT-Datei speichern und laden.
+
+- Budget, Kategorien, Buchungen, Zahlungsregeln und Archiv in einer TXT-Datei speichern und laden.
 
 ## User Stories
 
@@ -41,13 +65,13 @@ Die Nummern entsprechen dem gemeinsamen User-Story-Dokument und sind nicht mit d
 | Nr. | User Story | Tatsächlicher Funktionsumfang | Stand |
 |---|---|---|---|
 | 1 | Budgetzeitraum festlegen | Startmonat, positive Dauer und Gesamtbetrag prüfen und speichern; Start, Ende und Betrag anzeigen. | Umgesetzt |
-| 2 | Kategorien erstellen und verwalten | Kategorien hinzufügen, auflisten und mit Bestätigung löschen. Umbenennen und Schutz verwendeter Kategorien fehlen. | Teilweise umgesetzt |
+| 2 | Kategorien erstellen und verwalten | Kategorien hinzufügen, anzeigen, umbenennen, löschen und dauerhaft speichern. Verwendete Kategorien sind vor dem Löschen geschützt. | Umgesetzt |
 | 3 | Einnahmen und Ausgaben erfassen und verwalten | Einmalige Buchungen mit Monat, Kategorie und Betrag speichern, bearbeiten und löschen. Berechnungen verwenden die aktuellen Einträge. | Umgesetzt |
-| 4 | Wiederkehrende Zahlungen erfassen | Monatliche Einnahmen- und Ausgabenregeln mit Startmonat, Betrag, Kategorie, nächster Fälligkeit und Aktivstatus speichern. Automatische Buchungen und Deaktivierung fehlen. | Teilweise umgesetzt |
+| 4 | Wiederkehrende Zahlungen erfassen | Monatliche Einnahmen- und Ausgabenregeln mit Startmonat, Betrag, Kategorie, nächster Fälligkeit und Aktivstatus speichern. Fällige Zahlungen automatisch buchen und Zahlungsregeln deaktivieren. | Umgesetzt |
 | 5 | Verfügbares Budget berechnen | Monatliche Einnahmen und Ausgaben summieren und deren Differenz anzeigen. | Umgesetzt |
 | 6 | Warnung bei Budgetüberschreitung | Bei negativem Restbudget warnen und den Fehlbetrag anzeigen; sonst keine Warnung ausgeben. | Umgesetzt |
 | 7 | Monatsübersicht anzeigen | Ausgaben des ausgewählten Monats insgesamt und nach Kategorie zusammenfassen. | Umgesetzt |
-| 8 | Suchen und Filtern | Menüpunkt 9 zeigt lediglich eine Meldung zur noch nicht verfügbaren Suche. | Platzhalter |
+| 8 | Suchen und Filtern | Einmalige Transaktionen und wiederkehrende Zahlungsregeln nach Kategorie, Zeitraum oder Suchbegriff filtern. Aktive und inaktive Zahlungsregeln entsprechend kennzeichnen. | Umgesetzt |
 | 9 | Vergangene Monate archivieren | Monatsbudget und Ausgaben als festen Stand speichern und nach einem Neustart wieder anzeigen. | Umgesetzt |
 
 ## Projektstruktur
@@ -65,6 +89,7 @@ Budgetrechner-/
 ├── story_04_wiederkehrende_Zahlungen.py
 ├── story_05_06_budgetberechnung.py
 ├── story_07_monatsuebersicht.py
+├── story_08_suchen_und_filtern.py
 ├── story_09_archiv.py
 ├── testdaten/
 │   ├── demo_budgetdaten.txt
@@ -74,7 +99,7 @@ Budgetrechner-/
 └── .gitignore
 ```
 
-Die lokale Datei `budgetdaten.txt` liegt nach dem Speichern neben `daten.py` und ist durch `.gitignore` ausgeschlossen. Die mit den Projektdateien bereitgestellte `budgetdaten_test.json` enthält frühere Testdaten; die aktuelle Anwendung liest und schreibt diese JSON-Datei nicht. Im Ordner `testdaten/` liegen vorbereitete Daten für Tests und die Präsentation (siehe [Demo-Daten](#demo-daten)). Eine eigene Story-8-Datei ist derzeit nicht vorhanden.
+Die lokale Datei `budgetdaten.txt` liegt nach dem Speichern neben `daten.py` und ist durch `.gitignore` ausgeschlossen. Die mit den Projektdateien bereitgestellte `budgetdaten_test.json` enthält frühere Testdaten; die aktuelle Anwendung liest und schreibt diese JSON-Datei nicht. Im Ordner `testdaten/` liegen vorbereitete Daten für Tests und die Präsentation (siehe [Demo-Daten](#demo-daten)). Die einzelnen User Stories sind in separate Python-Module aufgeteilt. Story 5 und Story 6 werden aufgrund ihres funktionalen Zusammenhangs gemeinsam in einer Datei umgesetzt.
 
 ## Architektur
 
@@ -86,11 +111,12 @@ Die Anwendung besteht aus Funktionen in einzelnen Modulen. `main.py` dient als E
 | `menu.py` | `hauptmenue_anzeigen()` gibt die Menüpunkte aus, `anwendung_starten()` verarbeitet die Auswahl und ruft die Story-Funktionen auf. `zahlungen_nachbuchen()` bucht vor jeder Auswahl alle bis heute fälligen wiederkehrenden Zahlungen, auch wenn Monate übersprungen wurden. Zukünftige Monate werden nicht im Voraus gebucht. |
 | `daten.py` | Bestimmt den Pfad von `budgetdaten.txt`. `daten_laden()` öffnet die Datei mit `try`/`except`/`else`: Fehlt sie, startet das Programm mit leeren Daten; sonst liest `zeile_einlesen()` jede Zeile ein, ungültige Zeilen werden mit einer Warnung übersprungen. `daten_speichern()` erstellt zuerst alle Zeilen mit `zeilen_erstellen()` und schreibt sie erst danach in die Datei. |
 | `story_01_budgetzeitraum.py` | Erfasst und zeigt Budgetzeiträume. Enthält die wiederverwendeten Hilfen zur Geldformatierung, Ganzzahlprüfung, Monatsprüfung, Monatsarithmetik und Betragseingabe. Verwendet `datetime`, `date` und die Speicherung aus `daten.py`. |
-| `story_02_Kategorien_verwalten.py` | Stellt das Kategorien-Untermenü `Hauptauswahl()` bereit. Verwaltet Kategorien in einem modulweiten Set. Diese Kategorieverwaltung ist nicht an die gespeicherten Transaktionen angebunden. |
+| `story_02_Kategorien_verwalten.py` | Verwaltet Kategorien im gemeinsamen Set `daten["kategorien"]`. Ermöglicht das Hinzufügen, Anzeigen, Umbenennen, Löschen und Auswählen von Kategorien. Verwendete Kategorien sind vor dem Löschen geschützt. Änderungen werden dauerhaft gespeichert. |
 | `story_03_transaktionen.py` | Stellt das Buchungs-Untermenü sowie Eingabe, Auswahl, Hinzufügen, Bearbeiten und Löschen bereit. Nutzt Hilfen aus Story 1 und speichert über `daten.py`. Ruft zur Erfassung wiederkehrender Regeln Story 4 auf. |
-| `story_04_wiederkehrende_Zahlungen.py` | Erfasst und speichert monatliche Einnahmen- und Ausgabenregeln. Verwendet Monats- und Betragseingabe aus Story 1 und wird durch die Buchungsverwaltung aufgerufen. |
+| `story_04_wiederkehrende_Zahlungen.py` | Erfasst und speichert monatliche Einnahmen- und Ausgabenregeln. Berechnet die nächste Fälligkeit, erstellt automatisch fällige Buchungen und ermöglicht die Deaktivierung wiederkehrender Zahlungen. Verwendet Hilfsfunktionen aus Story 1 und die Speicherung aus `daten.py`. |
 | `story_05_06_budgetberechnung.py` | Summiert die tatsächlichen Buchungen eines Monats, zeigt Einnahmen minus Ausgaben und ruft bei einem negativen Ergebnis die Warnfunktion auf. Beide Storys sind in getrennten Funktionen derselben Datei umgesetzt. |
 | `story_07_monatsuebersicht.py` | `monatsuebersicht_anzeigen()` filtert die Ausgaben eines Monats, `summen_pro_kategorie_berechnen()` fasst sie pro Kategorie zusammen und `ausgaben_anzeigen()` gibt Gesamt- und Kategoriesummen aus. Die Ausgabenanzeige wird auch vom Archiv verwendet. |
+| `story_08_suchen_und_filtern.py` | Filtert einmalige Transaktionen und wiederkehrende Zahlungsregeln nach Kategorie, Zeitraum oder Suchbegriff. Verwendet die gemeinsame Kategorieauswahl aus Story 2 und Hilfsfunktionen aus Story 1. |
 | `story_09_archiv.py` | `ist_vergangener_monat()` prüft mit `date`, ob ein Monat vorbei ist, `monatsbudget_berechnen()` berechnet den Budgetanteil eines Monats und `monat_archivieren()` kopiert dessen Ausgaben ins Archiv. `archiv_anzeigen()` zeigt einen archivierten Monat wieder an. Verwendet Hilfen aus Story 1, die Ausgabenfunktionen aus Story 7 und die TXT-Speicherung. |
 | `README.md` | Dokumentiert Zweck, Nutzung, Struktur, Umsetzung und Einschränkungen des Projekts. |
 | `LICENSE` | Enthält die MIT-Lizenz mit dem im Projekt angegebenen Copyright-Hinweis. |
@@ -125,6 +151,7 @@ Die Anwendung benötigt keine externen Python-Pakete.
 | `wiederkehrende_einnahmen` | Einnahmenregeln mit Intervall, nächster Fälligkeit und Aktivstatus. |
 | `wiederkehrende_ausgaben` | Ausgabenregeln mit Intervall, nächster Fälligkeit und Aktivstatus. |
 | `archiv` | Gespeicherte Monatsbudgets und Kopien der zugehörigen Ausgaben. |
+|`kategorien` | Eindeutige Kategorien für die Kategorieverwaltung, Transaktionserfassung und Suchfunktion.
 
 Beträge werden als **ganze Rappen** gespeichert und verarbeitet. `10000` entspricht CHF 100.00. Monate verwenden das Format `JJJJ-MM`. Bei der Betragseingabe sind Punkt oder Komma und höchstens zwei Nachkommastellen zulässig.
 
@@ -133,6 +160,10 @@ Beträge werden als **ganze Rappen** gespeichert und verarbeitet. `10000` entspr
 Monat, Anzahl Monate und Betrag werden in einer `while`-Schleife abgefragt. Bei einer ungültigen Eingabe nennt die Fehlermeldung die falsche Eingabe, und nur diese eine Frage wird wiederholt; bereits gültige Eingaben bleiben erhalten. Jede Eingabezeile zeigt den Hinweis „Enter ohne Eingabe = Abbrechen“. Eine leere Eingabe bricht ab und meldet „Abgebrochen. Es wurde nichts gespeichert.“
 
 Beim Festlegen des Budgetzeitraums (Menü 1) wird ein bereits vorhandenes Budget zuerst angezeigt. Vor der Eingabe wird erklärt, dass das Gesamtbudget für den ganzen Zeitraum gilt und gleichmässig verteilt wird. Nach allen Eingaben folgt eine Zusammenfassung mit Start, Ende, Anzahl Monaten, Gesamtbudget und Budget pro Monat. Gespeichert wird erst nach der Bestätigung mit `j`; mit `n` bleibt das bisherige Budget unverändert.
+
+Bei der Kategorieverwaltung und Transaktionserfassung werden leere Kategorienamen abgelehnt. Nummerierte Auswahllisten überprüfen, ob die eingegebene Nummer gültig ist und innerhalb der verfügbaren Einträge liegt. Übermässig lange Zahleneingaben werden bei der Budgetdauer und den nummerierten Auswahllisten abgefangen.
+
+Bei der Zeitraumfilterung wird zusätzlich geprüft, ob der Startmonat vor oder auf dem Endmonat liegt. Bei der Suchbegriffsuche muss ein nichtleerer Suchbegriff eingegeben werden.
 
 | Eingabe | Gültig | Beispiel ungültig |
 |---|---|---|
@@ -149,11 +180,12 @@ Das Programm schreibt die Daten in **`budgetdaten.txt`** neben `daten.py`. Jede 
 |---|---|
 | `BUDGET` | Startmonat, Dauer, Gesamtbetrag in Rappen. |
 | `EINNAHME` / `AUSGABE` | Monat, Betrag in Rappen, Kategorie. |
+| `KATEGORIE`| Name der Kategorie
 | `WIEDERKEHRENDE_EINNAHMEN` / `WIEDERKEHRENDE_AUSGABEN` | Startmonat, Betrag, Kategorie, Intervall, nächste Fälligkeit, Aktivstatus. |
 | `ARCHIV` | Archivmonat und Monatsbudget in Rappen. |
 | `ARCHIVAUSGABE` | Archivmonat, Betrag in Rappen und Kategorie. |
 
-Beim Start werden vorhandene Daten geladen. Ohne Speicherdatei fragt die Anwendung, ob die Demo-Daten geladen werden sollen; mit `n` beginnt sie mit leeren Daten. Ungültige Zeilen, zum Beispiel ein Betrag aus Buchstaben oder ein unbekannter Datensatztyp, werden mit einer Warnung übersprungen. Weil sie beim nächsten Speichern wegfallen, wird die Originaldatei dann zuerst als `budgetdaten_backup.txt` gesichert. Beim Speichern werden zuerst alle Zeilen erstellt und erst danach geschrieben; tritt vorher ein Fehler auf, bleibt die bisherige Datei unverändert. Änderungen an Budget, Buchungen, Zahlungsregeln und Archiv werden durch die jeweiligen Story-Funktionen gespeichert. Kategorien aus der separaten Kategorieverwaltung werden nicht gespeichert.
+Beim Start werden vorhandene Daten geladen. Ohne Speicherdatei fragt die Anwendung, ob die Demo-Daten geladen werden sollen; mit `n` beginnt sie mit leeren Daten. Ungültige Zeilen, zum Beispiel ein Betrag aus Buchstaben oder ein unbekannter Datensatztyp, werden mit einer Warnung übersprungen. Weil sie beim nächsten Speichern wegfallen, wird die Originaldatei dann zuerst als `budgetdaten_backup.txt` gesichert. Beim Speichern werden zuerst alle Zeilen erstellt und erst danach geschrieben; tritt vorher ein Fehler auf, bleibt die bisherige Datei unverändert. Änderungen an Budget, Buchungen, Zahlungsregeln und Archiv werden durch die jeweiligen Story-Funktionen gespeichert. Kategorien werden als eigenständige KATEGORIE-Datensätze gespeichert. Dadurch bleiben auch Kategorien ohne zugehörige Transaktionen nach einem Neustart erhalten. Beim Laden von Buchungen, Zahlungsregeln und archivierten Ausgaben werden deren Kategorien ebenfalls in das gemeinsame Kategorien-Set übernommen.
 
 ### Archivierung
 
@@ -221,7 +253,7 @@ cp testdaten/demo_budgetdaten.txt budgetdaten.txt
 | 6 | Monatsübersicht (Ausgaben pro Kategorie); ohne Ausgaben erscheint ein Hinweis und CHF 0.00. |
 | 7 | Vergangenen Monat archivieren. |
 | 8 | Archiv anzeigen. |
-| 9 | Platzhalter für Suchen und Filtern. |
+| 9 | Suchen und Filtern. |
 | 0 | Anwendung beenden. |
 
 Im Buchungs-Untermenü stehen Hinzufügen, Bearbeiten und Löschen sowie `0` zur Rückkehr zur Verfügung. Danach wird die Buchungsart ausgewählt. Zum Hinterlegen einer wiederkehrenden Regel wird **Hinzufügen** und anschliessend die entsprechende wiederkehrende Buchungsart gewählt.
@@ -240,13 +272,44 @@ Die Zuordnung entspricht dem gemeinsamen User-Story-Dokument:
 
 ## Bekannte Einschränkungen
 
-- **Suche:** Menüpunkt 9 ist ein Platzhalter. Kategorie-, Zeitraum- und Textsuche gemäss Story 8 sind nicht implementiert.
-- **Kategorien:** Umbenennen und der Löschschutz für bereits verwendete Kategorien fehlen. Das Kategorie-Set wird nicht gespeichert. Buchungen verwenden frei eingegebene Kategorien und prüfen diese nicht gegen das Set.
-- **Wiederkehrende Zahlungen:** Es wird nur das Intervall `monatlich` akzeptiert. Zahlungen werden erst gebucht, wenn ihr Monat erreicht ist; eine Übersicht für einen zukünftigen Monat enthält sie deshalb noch nicht.
-- **Bearbeiten wiederkehrender Regeln:** Das gemeinsame Bearbeiten verwendet die Eingabe einer gewöhnlichen Buchung. Dadurch fehlen anschliessend Regelfelder wie `intervall`, und das Speichern bricht mit einem `KeyError` ab. Die gespeicherte Datei bleibt dabei unverändert, die Änderung geht aber verloren.
-- **TXT-Format:** Beschädigte oder manuell ungültig bearbeitete Speicherdateien werden nicht mit einer eigenen Fehlerbehandlung abgefangen.
-- **Archiv:** Archivstände lassen sich über die vorhandene Bedienung weder bearbeiten noch erneut überschreiben. Leere Monate sowie aktuelle und zukünftige Monate können nicht archiviert werden.
+- Wiederkehrende Zahlungen: Es wird ausschliesslich das monatliche Intervall unterstützt.
+
+- Bearbeitung von Zahlungsregeln: Wiederkehrende Zahlungsregeln können deaktiviert, aber nicht direkt bearbeitet werden. Bei Änderungen kann die bisherige Regel deaktiviert und eine neue Regel erstellt werden.
+
+- Automatische Buchungen: Die automatische Buchung erfolgt während der Programmausführung. Verpasste Zahlungen werden beim nächsten Programmstart nachgebucht. Zukünftige Zahlungen werden erst bei Fälligkeit gebucht.
+
+- Datumswechsel: Der aktuelle Monat für die automatische Nachbuchung wird beim Programmstart ermittelt.
+
+- Kategorien: Bei der Transaktionserfassung können Kategorien frei eingegeben werden. Neue Kategorien werden automatisch in das gemeinsame Kategorien-Set übernommen.
+
+- Suchfunktion: Archivierte Ausgaben werden nicht von der allgemeinen Suchfunktion berücksichtigt.
+
+- Zeitraumfilterung: Bei wiederkehrenden Zahlungsregeln wird der ursprüngliche Startmonat für die Filterung verwendet.
+
+- Suchergebnisse: Eine bereits ausgeführte Buchung kann neben ihrer wiederkehrenden Zahlungsregel angezeigt werden. Die Budgetberechnung und Monatsübersicht berücksichtigen ausschliesslich tatsächlich gebuchte Transaktionen.
+
+- TXT-Format: Erkannte ungültige Datensätze werden beim Laden übersprungen und die Originaldatei wird gesichert. Eine vollständige Validierung und Wiederherstellung beliebig beschädigter oder manuell veränderter Speicherdateien ist nicht gewährleistet.
+
+- Archiv: Archivierte Monate können nicht nachträglich bearbeitet oder überschrieben werden. Monate ohne Ausgaben sowie aktuelle und zukünftige Monate können nicht archiviert werden.
+
+- Historische Daten: Beim Umbenennen einer Kategorie bleiben historische Kategorienamen im Archiv unverändert.
+
+- Benutzeroberfläche: Die Anwendung wird ausschliesslich über die Kommandozeile bedient und besitzt keine grafische Benutzeroberfläche.
+
+- Datenspeicherung: Die Daten werden lokal in einer TXT-Datei gespeichert. Es bestehen keine Datenbank, Benutzerkonten oder geräteübergreifende Synchronisation.
 
 ## Fazit
 
-Der Budgetrechner verbindet Budgetplanung, Buchungsverwaltung, monatliche Auswertung und dauerhafte Archivierung in einer modularen Python-Konsolenanwendung. Die Umsetzung zeigt Benutzereingaben, Datenvalidierung, strukturierte Daten und TXT-Dateiverarbeitung. Kategorieverwaltung und wiederkehrende Zahlungen sind teilweise umgesetzt; die Suche ist als Platzhalter sichtbar. Diese Abgrenzung beschreibt den tatsächlichen Projektstand.
+Der Budgetrechner verbindet Budgetplanung, Kategorieverwaltung, Transaktionserfassung, wiederkehrende Zahlungen, Budgetberechnung, Monatsübersichten, Such- und Filterfunktionen sowie Archivierung in einer modularen Python-Konsolenanwendung.
+
+Die Umsetzung orientiert sich an den neun definierten User Stories und deren Acceptance Rules. Die vorgesehenen Funktionen wurden umgesetzt und anhand verschiedener Funktionstests überprüft.
+
+Durch die Aufteilung in einzelne Python-Module können die Programmteile unabhängig entwickelt, getestet und erweitert werden. Die gemeinsame Datenstruktur ermöglicht den Austausch von Informationen zwischen den verschiedenen Funktionen.
+
+Listen, Dictionaries und Sets werden gezielt eingesetzt, um die unterschiedlichen Programmdaten zu verwalten. Die Speicherung in einer lokalen TXT-Datei stellt sicher, dass die erfassten Daten auch nach einem Neustart verfügbar bleiben.
+
+Im Rahmen des Semesterprojekts wurden grundlegende Programmierkonzepte wie Funktionen, Schleifen, Bedingungen, Datenstrukturen, Eingabevalidierung, Fehlerbehandlung und Dateiverarbeitung praktisch angewendet.
+
+Die Zusammenarbeit im Projektteam wurde durch die Aufteilung der User Stories sowie die gemeinsame Versionsverwaltung mit Git und GitHub unterstützt.
+
+Der Budgetrechner bildet damit eine funktionale Grundlage zur lokalen Verwaltung persönlicher Einnahmen und Ausgaben und kann bei Bedarf um weitere Funktionen erweitert werden.

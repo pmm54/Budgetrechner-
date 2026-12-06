@@ -5,6 +5,7 @@ Jede Zeile ist ein Datensatz. Die Felder sind mit | getrennt, zum Beispiel:
 """
 
 import shutil
+from datetime import datetime
 from pathlib import Path
 from typing import TextIO
 
@@ -28,7 +29,15 @@ def leere_daten_erstellen() -> dict:
         "wiederkehrende_einnahmen": [],
         "wiederkehrende_ausgaben": [],
         "archiv": {},
+        "kategorien":set(),
     }
+
+def gespeicherten_monat_pruefen(monat:str)-> None:
+    datum =datetime.strptime(monat,"%Y-%m")
+    if datum.strftime("%Y-%m") !=monat:
+        raise ValueError ("Ungültiger Monat")
+
+
 
 
 # Liest eine einzelne Zeile der Datei ein.
@@ -48,7 +57,14 @@ def zeile_einlesen(daten: dict, zeile: str) -> None:
     """
     teile: list[str] = zeile.split("|")
     art: str = teile[0]
+    if art == "KATEGORIE":
+        kategorie:str = "|".join(teile[1:]).strip().upper()
+        if kategorie == "":
+            raise ValueError("Leere Kategorie")
+        daten["kategorien"].add(kategorie)
+        return
     monat: str = teile[1]
+    gespeicherten_monat_pruefen(monat)
 
     if art == "BUDGET":
         daten["budget"] = {
@@ -59,23 +75,25 @@ def zeile_einlesen(daten: dict, zeile: str) -> None:
     elif art == "ARCHIV":
         daten["archiv"][monat] = {"budget": int(teile[2]), "ausgaben": []}
     elif art in ("WIEDERKEHRENDE_EINNAHMEN", "WIEDERKEHRENDE_AUSGABEN"):
+        gespeicherten_monat_pruefen(teile[-2])
         # Die letzten drei Felder sind fix. Alles dazwischen ist die
         # Kategorie, damit sie selbst auch ein | enthalten darf.
         regel: dict = {
             "monat": monat,
             "betrag": int(teile[2]),
-            "kategorie": "|".join(teile[3:-3]),
+            "kategorie": "|".join(teile[3:-3]).strip().upper(),
             "intervall": teile[-3],
             "naechste_faelligkeit": teile[-2],
             "aktiv": teile[-1] == "True",
         }
         daten[art.lower()].append(regel)
+        daten["kategorien"].add(regel["kategorie"])
     elif art in ("EINNAHME", "AUSGABE", "ARCHIVAUSGABE"):
         # Die Kategorie steht am Ende und darf selbst ein | enthalten.
         eintrag: dict = {
             "monat": monat,
             "betrag": int(teile[2]),
-            "kategorie": "|".join(teile[3:]),
+            "kategorie": "|".join(teile[3:]).strip().upper(),
         }
         if art == "EINNAHME":
             daten["einnahmen"].append(eintrag)
@@ -83,6 +101,7 @@ def zeile_einlesen(daten: dict, zeile: str) -> None:
             daten["ausgaben"].append(eintrag)
         else:
             daten["archiv"][monat]["ausgaben"].append(eintrag)
+        daten["kategorien"].add(eintrag["kategorie"])
     else:
         raise ValueError(f"Unbekannter Datensatztyp: {art}")
 
@@ -154,6 +173,8 @@ def zeilen_erstellen(daten: dict) -> list[str]:
         list[str]: Alle Zeilen inklusive Zeilenumbruch.
     """
     zeilen: list[str] = []
+    for kategorie in sorted(daten["kategorien"]):
+        zeilen.append(f"KATEGORIE|{kategorie}\n")
 
     budget: dict = daten["budget"]
     if budget:

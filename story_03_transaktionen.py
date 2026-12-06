@@ -5,7 +5,7 @@ from story_01_budgetzeitraum import (
     ist_nichtnegative_ganzzahl,
     monat_eingeben,
 )
-from story_04_wiederkehrende_Zahlungen import(wiederkehrende_ausgabe_hinzufügen,wiederkehrende_einnahme_hinzufuegen,wiederkehrende_zahlung_deaktivieren)
+from story_04_wiederkehrende_Zahlungen import(wiederkehrende_zahlung_hinzufuegen,wiederkehrende_zahlung_deaktivieren)
 
 
 
@@ -21,7 +21,7 @@ def transaktion_eingeben() -> dict:
     monat: str = monat_eingeben("Buchungsmonat")
     if monat == "":
         return {}
-    kategorie: str = input("Kategorie: ").strip()
+    kategorie: str = input("Kategorie: ").strip().upper()
     if kategorie == "":
         print("Bitte eine Kategorie eingeben.")
         return {}
@@ -74,6 +74,7 @@ def transaktion_hinzufuegen(daten: dict, art: str) -> None:
     if not eintrag:
         return
     daten[art].append(eintrag)
+    daten["kategorien"].add(eintrag["kategorie"])
     daten_speichern(daten)  
     print("Eintrag gespeichert.")
 
@@ -97,6 +98,7 @@ def transaktion_bearbeiten(daten: dict, art: str) -> None:
     if not eintrag:
         return
     daten[art][index] = eintrag
+    daten["kategorien"].add(eintrag["kategorie"])
     daten_speichern(daten)
     print("Eintrag geändert.")
 
@@ -123,56 +125,55 @@ def transaktion_loeschen(daten: dict, art: str) -> None:
 
 # Öffnet die Buchungsverwaltung.
 def transaktionen_verwalten(daten: dict) -> None:
-    """
-    Wählt Einnahmen oder Ausgaben und ruft die gewählte Bearbeitungsaktion auf.
-
-    Args:
-        daten (dict): Gemeinsame Programmdaten.
-
-    Returns:
-        None: Kein Rückgabewert.
-    """
     while True:
         print("\n1 Eintrag hinzufügen")
         print("2 Eintrag bearbeiten")
         print("3 Eintrag löschen")
         print("4 Wiederkehrende Transaktion deaktivieren")
         print("0 Zurück")
+
         auswahl: str = input("Auswahl: ").strip()
+
         if auswahl == "0":
             return
-        if auswahl not in ("1", "2", "3","4"):
+
+        if auswahl not in ("1", "2", "3", "4"):
             print("Bitte eine Zahl von 0 bis 4 wählen.")
             continue
-        eingabe: str = input("1 Einnahme / 2 Ausgabe / 3 Wiederkehrende Einnahmen / 4 Wiederkehrende Ausgaben: ").strip()
+
+        eingabe: str = input("1 Einnahme / 2 Ausgabe: ").strip()
+
         if eingabe == "1":
             art: str = "einnahmen"
         elif eingabe == "2":
             art = "ausgaben"
-        elif eingabe == "3":
-            art = "wiederkehrende_einnahmen" 
-        elif eingabe =="4":
-            art = "wiederkehrende_ausgaben"
         else:
-            print("Bitte 1, 2, 3 oder 4 wählen.")
+            print("Bitte 1 oder 2 wählen.")
             continue
+
         if auswahl == "1":
-            if art == "wiederkehrende_einnahmen":
-                wiederkehrende_einnahme_hinzufuegen(daten,art)
-            elif art == "wiederkehrende_ausgaben":
-                wiederkehrende_ausgabe_hinzufügen(daten,art)
+            wiederkehrend: str = input(
+                "Monatlich wiederkehrend (j/n): "
+            ).strip().lower()
+
+            if wiederkehrend == "j":
+                wiederkehrende_zahlung_hinzufuegen(
+                    daten, "wiederkehrende_" + art
+                )
+
+            elif wiederkehrend == "n":
+                transaktion_hinzufuegen(daten, art)
+
             else:
-                transaktion_hinzufuegen(daten,art)
+                print("Bitte j oder n eingeben.")
+
         elif auswahl == "2":
             transaktion_bearbeiten(daten, art)
-        elif auswahl == "4":
-            art = input("1 Einnahme / 2 Ausgabe").strip()
-            if art =="1":
-                wiederkehrende_zahlung_deaktivieren(daten,"wiederkehrende_einnahmen")
-            elif art =="2":
-                wiederkehrende_zahlung_deaktivieren(daten,"wiederkehrende_ausgaben")
-            else:
-                print("Geben Sie 1 oder 2 ein")
-                return
-        else:
+
+        elif auswahl == "3":
             transaktion_loeschen(daten, art)
+
+        elif auswahl == "4":
+            wiederkehrende_zahlung_deaktivieren(
+                daten, "wiederkehrende_" + art
+            )
